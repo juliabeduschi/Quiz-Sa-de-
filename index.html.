@@ -1,0 +1,259 @@
+
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz de Saúde</title>
+  <style>
+    /* Reset básico */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body, html {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Fundo do site */
+    body {
+      background: url('SEU_FUNDO_CANVA.jpg') no-repeat center center fixed;
+      background-size: cover;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Container principal */
+    .container {
+      width: 90%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    h1, h2 {
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 15px 30px;
+      background-color: #007BFF;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #0056b3;
+    }
+
+    .question {
+      margin-bottom: 20px;
+    }
+
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+    }
+
+    /* Resultado final */
+    .result-title {
+      font-size: 24px;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .result-text {
+      font-size: 16px;
+      text-align: justify;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Tela inicial -->
+    <div id="start-screen">
+      <h1>Afinal, o que é saúde para você?</h1>
+      <button id="start-btn">Começar o quiz</button>
+    </div>
+
+    <!-- Perguntas -->
+    <div id="quiz-screen" class="hidden">
+      <div class="question" id="question-text"></div>
+      <div class="answers">
+        <button class="answer-btn" id="answer0"></button>
+        <button class="answer-btn" id="answer1"></button>
+        <button class="answer-btn" id="answer2"></button>
+        <button class="answer-btn" id="answer3"></button>
+      </div>
+    </div>
+
+    <!-- Resultado final -->
+    <div id="result-screen" class="hidden">
+      <div class="result-title" id="result-type"></div>
+      <div class="result-text" id="result-explanation"></div>
+      <div class="result-final-text" id="result-final-text" style="margin-top:20px; font-weight:bold;"></div>
+    </div>
+  </div>
+
+  <script>
+    // Perguntas e respostas do protótipo
+    const quizData = [
+      {
+        question: "Pergunta 1 do protótipo",
+        answers: [
+          { text: "Resposta A", type: "tradicional" },
+          { text: "Resposta B", type: "bem-estar" },
+          { text: "Resposta C", type: "integral" },
+          { text: "Resposta D", type: "coletiva" }
+        ]
+      },
+      {
+        question: "Pergunta 2 do protótipo",
+        answers: [
+          { text: "Resposta A", type: "bem-estar" },
+          { text: "Resposta B", type: "integral" },
+          { text: "Resposta C", type: "tradicional" },
+          { text: "Resposta D", type: "existencial" }
+        ]
+      },
+      {
+        question: "Pergunta 3 do protótipo",
+        answers: [
+          { text: "Resposta A", type: "integral" },
+          { text: "Resposta B", type: "coletiva" },
+          { text: "Resposta C", type: "tradicional" },
+          { text: "Resposta D", type: "bem-estar" }
+        ]
+      },
+      {
+        question: "Pergunta 4 do protótipo",
+        answers: [
+          { text: "Resposta A", type: "coletiva" },
+          { text: "Resposta B", type: "existencial" },
+          { text: "Resposta C", type: "integral" },
+          { text: "Resposta D", type: "bem-estar" }
+        ]
+      },
+      {
+        question: "Pergunta 5 do protótipo",
+        answers: [
+          { text: "Resposta A", type: "existencial" },
+          { text: "Resposta B", type: "bem-estar" },
+          { text: "Resposta C", type: "coletiva" },
+          { text: "Resposta D", type: "tradicional" }
+        ]
+      }
+    ];
+
+    // Explicações dos resultados
+    const resultsExplanation = {
+      "tradicional": "Você enxerga saúde principalmente como a ausência de problemas ou doenças. Isso é importante, mas a saúde vai além: envolve sentir-se bem, cuidar das emoções, das relações e do ambiente em que vive. É possível expandir essa visão para viver de forma mais plena.",
+      "bem-estar": "Para você, saúde está ligada ao bem-estar pessoal: corpo, mente e emoções. Essa percepção é valiosa, porque cuidar de si é fundamental. Mas lembre-se: nossa saúde também depende das pessoas e do mundo ao redor, e pequenas escolhas coletivas fazem diferença.",
+      "integral": "Você percebe que saúde envolve corpo, mente, emoções e, possivelmente, espiritualidade. Essa visão ampla é muito próxima da compreensão completa da saúde. Continue explorando como suas escolhas diárias impactam seu bem-estar integral.",
+      "coletiva": "Você entende que saúde não é apenas individual: ela depende das relações, da comunidade e do ambiente. Essa consciência social é essencial para um mundo mais saudável. Refletir sobre como nossas ações afetam os outros pode transformar sua vida e a vida de quem está ao seu redor.",
+      "existencial": "Você vê saúde como algo profundo, ligado à qualidade de vida, propósito e sentido de existir. Essa percepção filosófica é poderosa, pois conecta bem-estar com escolhas conscientes e significado na vida. Saúde, nesse sentido, é viver de forma plena e conectada com você mesmo e com o mundo."
+    };
+
+    const finalText = "Saúde é o que você vive, e não apenas o que você evita.";
+
+    let currentQuestion = 0;
+    let score = {
+      "tradicional":0,
+      "bem-estar":0,
+      "integral":0,
+      "coletiva":0,
+      "existencial":0
+    };
+
+    const startBtn = document.getElementById('start-btn');
+    const startScreen = document.getElementById('start-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const questionText = document.getElementById('question-text');
+    const answerBtns = [
+      document.getElementById('answer0'),
+      document.getElementById('answer1'),
+      document.getElementById('answer2'),
+      document.getElementById('answer3')
+    ];
+    const resultType = document.getElementById('result-type');
+    const resultExplanation = document.getElementById('result-explanation');
+    const resultFinalText = document.getElementById('result-final-text');
+
+    startBtn.addEventListener('click', () => {
+      startScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      showQuestion();
+    });
+
+    function showQuestion() {
+      const q = quizData[currentQuestion];
+      questionText.textContent = q.question;
+      q.answers.forEach((ans, i) => {
+        answerBtns[i].textContent = ans.text;
+        answerBtns[i].onclick = () => selectAnswer(ans.type);
+      });
+    }
+
+    function selectAnswer(type) {
+      score[type]++;
+      currentQuestion++;
+      if (currentQuestion < quizData.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      // Descobrir qual tipo teve maior pontuação
+      let max = 0;
+      let finalType = "";
+      for (let key in score) {
+        if (score[key] > max) {
+          max = score[key];
+          finalType = key;
+        }
+      }
+
+      resultType.textContent = getResultName(finalType);
+      resultExplanation.textContent = resultsExplanation[finalType];
+      resultFinalText.textContent = finalText;
+    }
+
+    function getResultName(type) {
+      switch(type) {
+        case "tradicional": return "Saúde Tradicional";
+        case "bem-estar": return "Saúde como Bem-estar Individual";
+        case "integral": return "Saúde Integral";
+        case "coletiva": return "Saúde Coletiva / Social";
+        case "existencial": return "Saúde como Experiência Existencial";
+        default: return "";
+      }
+    }
+
+  </script>
+</body>
+</html>
